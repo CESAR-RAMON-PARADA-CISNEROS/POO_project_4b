@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ejemplo: Modal tipo Banorte (unificado)</title>
+<style>
+  :root{
+    --brand-red: #d40021;
+    --bg: #efefef;
+    --card-bg: #fff;
+    --ok-green: #2fb86f;
+    --pending-orange: #ff8a3d;
+    --shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+
+  body{
+    margin:0;
+    font-family: Inter, system-ui, Arial, sans-serif;
+    background: var(--bg);
+    color:#222;
+    padding: 24px;
+  }
+
+  h1{ color:var(--brand-red); font-size:24px; margin: 0 0 18px; text-align:center; }
+
+  /* Layout de cards */
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 12px auto 0;
+  }
+
+  .card{
+    background: var(--card-bg);
+    padding: 18px;
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    display:flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card .left{
+    display:block;
+  }
+  .service-title{ color:var(--brand-red); font-weight:700; margin:0 0 6px; }
+  .provider{ font-weight:700; color:#222; margin:0; font-size:14px; }
+
+  .card-controls{ display:flex; gap:10px; align-items:center; }
+
+  .btn{
+    border:1px solid #323E48;
+    background:#fff;
+    padding:8px 12px;
+    border-radius:4px;
+    cursor: pointer;
+  }
+  .btn.primary{ background:var(--brand-red); color:#fff; border-color:transparent; }
+  .btn.ghost{ background:transparent; }
+
+  .status{ padding:6px 10px; border-radius:6px; color:#fff; font-weight:600; font-size:12px; }
+  .status.paid{ background: var(--ok-green); }
+  .status.pending{ background: var(--pending-orange); }
+
+  /* Toggle look (solo visual) */
+  .switch{
+    width:44px; height:24px; border-radius:999px; background:#dfe3e6; position:relative; display:inline-block;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .switch .thumb{ width:18px; height:18px; border-radius:50%; background:#fff; position:absolute; top:3px; left:3px; transition:all .18s ease; box-shadow:0 2px 6px rgba(0,0,0,.12); }
+  .switch.on{ background: #8ed08e; }
+  .switch.on .thumb{ left:23px; }
+
+  /* Backdrop + Modal */
+  .backdrop{
+    position: fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    background: rgba(0,0,0,0.35);
+    z-index: 9999;
+    padding: 20px;
+  }
+  .backdrop.show{ display:flex; }
+
+  .modal{
+    width: 360px;
+    max-width: calc(100% - 40px);
+    background: #fff;
+    border-radius:10px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    padding: 18px;
+    position: relative;
+  }
+
+  .modal .close{
+    position: absolute;
+    right: -12px;
+    top: -12px;
+    width:36px;height:36px;border-radius:50%;
+    background:var(--brand-red); color:#fff; border:none; cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-weight:700; box-shadow:0 6px 16px rgba(0,0,0,0.15);
+  }
+
+  .modal h3{ margin:0 0 8px; font-size:16px; color:#333; }
+  .modal p{ margin:0 0 12px; color:#666; font-size:13px; }
+
+  .modal .field{
+    margin-bottom:12px, 20;
+  }
+  .modal input[type="text"], .modal select{
+    width:100%;
+    padding:10px 0.5px;
+    border-radius:6px;
+    border:1px solid #e3e3e3;
+    font-size:14px;
+  }
+
+  .modal .actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:6px; }
+  .modal .actions .btn{ padding:8px 12px; }
+
+  /* disabled look for .show-info buttons */
+  .show-info[disabled]{
+    background:#CFD2D3;
+    color:#A2A9AD;
+    border-color:#e0e0e0;
+    cursor: not-allowed;
+  }
+
+  /* pequeño ajuste responsive */
+  @media (max-width:900px){
+    .grid{ grid-template-columns: 1fr; max-width: 600px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>AUTOMATIZACION y ESTATUS</h1>
+
+<div class="grid">
+  <!-- Card ejemplo LUZ -->
+  <div class="card" data-service="LUZ" data-provider="CFE">
+    <div class="left">
+      <p class="service-title">LUZ</p>
+      <p class="provider">PROVEEDOR: <strong>CFE</strong></p>
+    </div>
+
+    <div class="card-controls">
+      <div class="status pending">Pendiente</div>
+      <div class="switch" role="switch" aria-checked="false" tabindex="0"><span class="thumb"></span></div>
+      <button class="btn show-info" type="button">Mostrar información</button>
+    </div>
+  </div>
+
+  <!-- Card ejemplo AGUA -->
+  <div class="card" data-service="AGUA" data-provider="CONAGUA">
+    <div class="left">
+      <p class="service-title">AGUA</p>
+      <p class="provider">PROVEEDOR: <strong>CONAGUA</strong></p>
+    </div>
+
+    <div class="card-controls">
+      <div class="status paid">Pagado</div>
+      <div class="switch on" role="switch" aria-checked="true" tabindex="0"><span class="thumb"></span></div>
+      <button class="btn show-info" type="button">Mostrar información</button>
+    </div>
+  </div>
+
+  <!-- Card INTERNET -->
+  <div class="card" data-service="INTERNET" data-provider="TELMEX">
+    <div class="left">
+      <p class="service-title">INTETNET</p>
+      <p class="provider">PROVEEDOR: <strong>TELMEX</strong></p>
+    </div>
+
+    <div class="card-controls">
+      <div class="status paid">Pagado</div>
+      <div class="switch on" role="switch" aria-checked="true" tabindex="0"><span class="thumb"></span></div>
+      <button class="btn show-info" type="button">Mostrar información</button>
+    </div>
+  </div>
+
+  <!-- Card GAS -->
+  <div class="card" data-service="GAS" data-provider="CAMPANITA">
+    <div class="left">
+      <p class="service-title">GAS</p>
+      <p class="provider">PROVEEDOR: <strong>CAMPANITA</strong></p>
+    </div>
+
+    <div class="card-controls">
+      <div class="status pending">Pendiente</div>
+      <div class="switch" role="switch" aria-checked="false" tabindex="0"><span class="thumb"></span></div>
+      <button class="btn show-info" type="button">Mostrar información</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal (oculto inicialmente) -->
+<div id="backdrop" class="backdrop" aria-hidden="true">
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <button class="close" id="closeModal" aria-label="Cerrar">✕</button>
+
+    <h3 id="modalTitle">Cambiar Número de Referencia</h3>
+    <p id="modalSubtitle" style="margin-top:6px;color:#666;font-size:13px;">Servicio: <strong id="serviceName">—</strong> • Proveedor: <strong id="providerName">—</strong></p>
+
+    <div class="field">
+      <input id="refNumber" type="text" placeholder="Nuevo número" aria-label="Nuevo número de referencia">
+    </div>
+
+    <div class="field">
+      <label for="methodSelect" style="display:block;margin-bottom:6px;color:#666;font-size:13px;">Cambiar Método de Pago</label>
+      <select id="methodSelect" aria-label="Seleccionar método de pago">
+        <option>Selecciona una tarjeta</option>
+        <option>Tarjeta 1 • **** 1234</option>
+        <option>Tarjeta 2 • **** 9876</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button id="cancelBtn" class="btn">Cancelar</button>
+      <button id="saveBtn" class="btn primary">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Elementos modal
+  const backdrop = document.getElementById('backdrop');
+  const modal = document.getElementById('modal');
+  const closeBtn = document.getElementById('closeModal');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const saveBtn = document.getElementById('saveBtn');
+
+  const serviceName = document.getElementById('serviceName');
+  const providerName = document.getElementById('providerName');
+  const refNumber = document.getElementById('refNumber');
+
+  // Inicialización: para cada card, sincronizar estado del botón con el switch
+  document.querySelectorAll('.card').forEach(card => {
+    const sw = card.querySelector('.switch');
+    const btn = card.querySelector('.show-info');
+
+    // Si el switch tiene clase 'on' entonces habilitamos el botón, si no lo dejamos deshabilitado
+    const isOn = sw.classList.contains('on');
+    btn.disabled = !isOn;
+
+    // Asegurar aria-checked consistente
+    sw.setAttribute('aria-checked', String(isOn));
+  });
+
+  // Manejo del toggle y su relación con el botón (delegación a nivel de documento)
+  document.addEventListener('click', (e) => {
+    // 1) Toggle switch click handling
+    const clickedSwitch = e.target.closest('.switch');
+    if (clickedSwitch) {
+      // alternar estado visual y aria
+      clickedSwitch.classList.toggle('on');
+      const state = clickedSwitch.classList.contains('on');
+      clickedSwitch.setAttribute('aria-checked', String(state));
+
+      // buscar el botón correspondiente en la misma card y habilitar/deshabilitar
+      const card = clickedSwitch.closest('.card');
+      if (card) {
+        const btn = card.querySelector('.show-info');
+        if (btn) {
+          btn.disabled = !state;
+        }
+      }
+      return; // si fue switch, no procesar más en este evento
+    }
+
+    // 2) Mostrar modal si se clickeó un botón .show-info (y no está deshabilitado)
+    const btn = e.target.closest('.show-info');
+    if (btn) {
+      // si está deshabilitado, salimos
+      if (btn.disabled) return;
+      const card = btn.closest('.card');
+      const service = card.getAttribute('data-service') || '—';
+      const provider = card.getAttribute('data-provider') || '—';
+      openModal({ service, provider });
+      return;
+    }
+  });
+
+  // Manejo del teclado para switches (Enter/Space para activar)
+  document.addEventListener('keydown', (e) => {
+    const active = document.activeElement;
+    if (active && active.classList && active.classList.contains('switch')) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        active.click(); // disparará la lógica anterior
+      }
+    }
+  });
+
+  // Abrir modal y poblar datos
+  let lastFocusedElement = null;
+  function openModal({ service, provider } = {}) {
+    serviceName.textContent = service;
+    providerName.textContent = provider;
+    refNumber.value = ''; // limpiar
+    backdrop.classList.add('show');
+    backdrop.setAttribute('aria-hidden','false');
+    // bloquear scroll
+    document.body.style.overflow = 'hidden';
+    // foco y trap básico
+    lastFocusedElement = document.activeElement;
+    modal.focus();
+    document.addEventListener('keydown', handleKeyDown);
+  }
+
+  function closeModal() {
+    backdrop.classList.remove('show');
+    backdrop.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', handleKeyDown);
+    if (lastFocusedElement) lastFocusedElement.focus();
+  }
+
+  // Cerrar con X, Cancel o clic en backdrop
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  // Guardar (ejemplo)
+  saveBtn.addEventListener('click', () => {
+    const newRef = refNumber.value.trim();
+    alert('Se guardó referencia: ' + (newRef || '(vacío)'));
+    closeModal();
+  });
+
+  // Esc y trap de foco simple dentro del modal
+  function handleKeyDown(e) {
+    if (e.key === 'Escape') {
+      closeModal();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusables = modal.querySelectorAll('input, button, select, [tabindex]:not([tabindex="-1"])');
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  // (Opcional) Si quieres que al cargar cambie el cursor en switches y botones deshabilitados se vea distinto:
+  document.querySelectorAll('.show-info').forEach(b => {
+    b.addEventListener('mouseenter', () => {
+      if (b.disabled) b.style.cursor = 'not-allowed';
+    });
+    b.addEventListener('mouseleave', () => {
+      b.style.cursor = '';
+    });
+  });
+</script>
+
+</body>
+</html>

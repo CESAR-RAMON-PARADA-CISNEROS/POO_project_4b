@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Gas Banorte</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; }
+        header { background-color: #CC0000; color: white; padding: 15px 20px; font-size: 24px; font-weight: bold; margin-bottom: 20px; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .card { background-color: white; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 20px; }
+        .card-header { font-size: 1.2em; font-weight: bold; color: #CC0000; margin-bottom: 15px; }
+        .card-concientizacion { background-color: #E6E6E6; border-left: 5px solid #CC0000; padding: 15px; }
+        #estado-carga { text-align: center; color: #CC0000; font-size: 1.1em; margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <header>
+        BANORTE DASHBOARD (Gas)
+    </header>
+    
+    <div id="estado-carga">Cargando datos del servidor...</div>
+
+    <div class="dashboard-grid">
+        <div class="card" style="grid-column: span 2;">
+            <div class="card-header">Tendencia de Consumo</div>
+            <canvas id="canvas-tendencia-ahorro"></canvas>
+        </div>
+        
+        <div class="card card-concientizacion">
+            <div class="card-header">💡 Consejo de Concientización</div>
+            <p id="consejo-texto">El consejo se cargará aquí.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Comparativo de Pagos</div>
+            <canvas id="canvas-comparativo-gastos"></canvas>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">Métrica Rápida</div>
+            <p style="font-size: 2em; color: #CC0000;">Total Contratos: <span id="total-contratos">4</span></p>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script> 
+    </body>
+</html>
